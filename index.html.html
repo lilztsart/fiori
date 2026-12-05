@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мои цветы</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ee;--card:#fff;--tx:#23302a;--mut:#6b776f;--ac:#3c7a52;--bd:#e0ddd2;--bad:#c0392b;--warn:#c27c0e;--ok:#3c7a52}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151a17;--card:#1e2521;--tx:#e6ebe7;--mut:#93a097;--ac:#6fbf8a;--bd:#2f3a33;--bad:#ef7b6d;--warn:#e5a847;--ok:#6fbf8a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151a17;--card:#1e2521;--tx:#e6ebe7;--mut:#93a097;--ac:#6fbf8a;--bd:#2f3a33;--bad:#ef7b6d;--warn:#e5a847;--ok:#6fbf8a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0}.sub{color:var(--mut);margin:2px 0 14px}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 11px;cursor:pointer}
+button.p,nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 2px}.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--bd);justify-content:space-between;flex-wrap:wrap}
+.row b{font-weight:600}
+.t{font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chips button{flex:none;white-space:nowrap;border-radius:99px}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+td,th{text-align:left;padding:7px 8px;border-top:1px solid var(--bd);font-size:14px}
+.note{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px}
+</style></head><body><main>
+<h1>🌿 Мои цветы</h1><div class="sub" id="hd"></div>
+<nav id="nav"></nav><div id="app"></div>
+</main>
+<script>
+const SN=['Зима','Весна','Лето','Осень'],SK=['w','sp','su','a'];
+const sea=d=>[0,0,1,1,1,2,2,2,3,3,3,0][d.getMonth()];
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const T=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+const dd=d=>Math.round((d-T)/864e5);
+const F=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+const rel=n=>n<0?`просрочено на ${-n} дн.`:n==0?'сегодня':n==1?'завтра':`через ${n} дн.`;
+const cls=n=>n<0?'bad':n<=1?'warn':'ok';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SP0=[
+{id:'crassula',name:'Толстянка (Crassula)',wd:[28,14,10,18],ml:[30,60,70,50],fd:[0,30,30,0],rm:24,add:2,rc:14,rw:10,note:'Поливать только когда земля полностью просохла. Зимой на прохладном подоконнике почти не поливать. Подкормка кактусовая в половинной дозе.'},
+{id:'cactus',name:'Кактус',wd:[35,14,10,21],ml:[25,55,65,45],fd:[0,30,30,0],rm:24,add:2,rc:0,rw:0,note:'Зимой покой: полив раз в 5 недель или реже, без подкормок. Пересаживать в сухую землю, первый полив через 5–7 дней.'},
+{id:'orchid',name:'Орхидея (фаленопсис)',wd:[9,6,5,7],ml:[90,110,120,100],fd:[30,14,14,21],rm:24,add:1,rc:0,rw:0,note:'Погружать горшок в воду на 10–15 мин, затем дать стечь. Корни серебристые — пора поливать, зелёные — рано. Подкормка в 1/4 дозы. Пересаживать в свежую кору после цветения.'},
+{id:'avocado',name:'Авокадо',wd:[7,4,3,5],ml:[80,120,150,100],fd:[0,21,14,35],rm:12,add:3,rc:21,rw:5,note:'Любит умеренно влажную землю, без застоя воды. Молодое растение зимой растёт медленно — подкормки не нужны. Нужен яркий свет.'}];
+const FS='удобрение для кактусов и суккулентов, половина дозы с упаковки',FG='универсальное жидкое удобрение для декоративно-лиственных, половина дозы',FB='удобрение для цветущих растений, половина дозы';
+const FERT={crassula:FS+'; только весной и летом, без избытка азота',cactus:'жидкое удобрение для кактусов, половина дозы, раз в месяц с апреля по август',orchid:'жидкое для орхидей, 1/4–1/2 дозы после полива; раз в месяц промывать субстрат чистой водой',avocado:'комплексное для комнатных или цитрусовых (≈20-20-20), половина дозы, первая — после появления новых листьев',sansevieria:FS,zz:FS,aloe:FS,kalanchoe:FS,hoya:FS,echeveria:FS,haworthia:FS,schlumbergera:FS,spathiphyllum:FB,begonia:FB,hibiscus:FB,saintpaulia:'специальное удобрение для фиалок, половина дозы, через поддон',lemon:'удобрение для цитрусовых, по упаковке в сезон роста'};
+const fx=s=>s.fx||FERT[s.id]||FG;
+const CAT=[
+["monstera","Монстера",[10,7,5,8],[90,130,150,110],[0,30,21,45],18,4,21,7,"Поливать, когда верхние 3–5 см земли просохли. Яркий рассеянный свет, опора для лиан."],
+["ficus_b","Фикус Бенджамина",[10,7,5,8],[80,110,130,100],[0,30,21,0],18,3,21,7,"Не любит перестановок и сквозняков, из-за этого может сбрасывать листья."],
+["ficus_e","Фикус каучуконосный (эластика)",[12,8,6,10],[80,110,130,100],[0,30,21,0],18,3,21,7,"Листья протирать от пыли. Переувлажнение опаснее пересушки."],
+["sansevieria","Сансевиерия (щучий хвост)",[30,14,10,21],[30,55,65,45],[0,45,45,0],30,3,21,10,"Очень терпелива к засухе. Зимой поливать редко, застой воды губит корни."],
+["zz","Замиокулькас (долларовое дерево)",[28,14,10,21],[40,70,80,60],[0,45,30,0],30,3,0,0,"Накапливает воду в клубнях, поливать после полного просыхания земли. Ядовит."],
+["chlorophytum","Хлорофитум",[10,6,4,7],[70,100,120,90],[0,21,14,30],12,3,14,5,"Детки на усах укореняются в земле. Чувствителен к хлорированной воде."],
+["spathiphyllum","Спатифиллум",[8,5,4,6],[80,110,130,100],[0,21,14,30],12,3,0,0,"Явно вянет при недостатке воды, после полива оживает. Любит влажный воздух."],
+["dracaena","Драцена",[12,8,6,10],[70,100,120,90],[0,30,21,0],24,3,21,7,"Не переливать, мягкая вода без фтора. Верхушки и стволовые черенки укореняются."],
+["pothos","Эпипремнум (потос)",[9,6,4,7],[70,100,120,90],[0,30,21,45],18,3,14,3,"Неприхотлив, черенки быстро укореняются в воде или земле."],
+["aloe","Алоэ вера",[28,14,10,21],[40,70,80,60],[0,45,45,0],24,2,21,10,"Поливать после полного просыхания. Зимой почти не поливать, нужен яркий свет."],
+["kalanchoe","Каланхоэ",[18,10,8,14],[40,70,80,60],[0,30,30,0],18,2,14,7,"Суккулент. Цветущему полезна подкормка для цветущих, после цветения подрезать."],
+["peperomia","Пеперомия",[14,9,7,11],[50,80,90,70],[0,30,30,0],24,2,14,5,"Мясистые листья хранят воду, пересушка безопаснее переувлажнения."],
+["calathea","Калатея / маранта",[6,4,3,5],[70,100,120,90],[0,21,14,35],12,3,0,0,"Любит равномерную влажность и мягкую воду. Не терпит прямого солнца и сухого воздуха."],
+["nephrolepis","Папоротник (нефролепис)",[5,3,3,4],[80,110,130,100],[0,21,14,35],12,3,0,0,"Земля должна быть всегда слегка влажной, нужна высокая влажность воздуха."],
+["begonia","Бегония",[10,6,5,8],[60,90,100,80],[0,21,14,0],12,3,14,5,"Не опрыскивать листья, вода не должна застаиваться."],
+["saintpaulia","Фиалка (сенполия)",[7,5,4,6],[30,40,45,35],[0,14,14,30],12,1,21,7,"Поливать тёплой водой через поддон, на листья не лить. Подкормка для фиалок."],
+["hoya","Хойя",[18,10,8,14],[40,70,80,60],[0,30,30,0],30,2,21,10,"Не пересаживать без нужды, цветоносы не срезать."],
+["hibiscus","Гибискус (китайская роза)",[6,3,2,4],[90,140,170,120],[0,14,10,30],12,3,21,5,"Много света и воды летом. Зимой полив умеренный."],
+["lemon","Лимон",[8,5,3,6],[80,120,150,100],[30,14,14,21],12,3,0,0,"Любит яркий свет, мягкую воду, подкормка для цитрусовых."],
+["echeveria","Эхеверия",[28,12,9,18],[30,55,65,45],[0,30,30,0],18,2,14,10,"Розетка, вода не должна попадать в центр. Яркий свет. Листовые черенки укореняются."],
+["haworthia","Хавортия",[28,14,10,21],[30,55,65,45],[0,45,45,0],24,2,14,10,"Не любит прямого полуденного солнца. Мелкие детки отделяются при пересадке."],
+["yucca","Юкка",[14,9,7,12],[60,90,110,80],[0,30,30,0],24,4,0,0,"Любит свет, поливать после просыхания верхнего слоя."],
+["philodendron","Филодендрон",[10,7,5,8],[80,110,130,100],[0,30,21,45],18,3,14,5,"Лианы и черенки легко укореняются, опора полезна. Ядовит."],
+["alocasia","Алоказия",[8,5,4,6],[60,90,110,80],[0,21,14,0],12,3,0,0,"Любит тепло и влажность. Зимой уходит в покой, полив сокращать."],
+["schlumbergera","Зигокактус (декабрист)",[10,7,5,8],[50,80,90,70],[0,30,21,30],24,2,14,7,"Эпифитный кактус. Для цветения осенью нужны прохлада и длинные ночи, в бутонах не переставлять."]
+].map(a=>({id:a[0],name:a[1],wd:a[2],ml:a[3],fd:a[4],rm:a[5],add:a[6],rc:a[7],rw:a[8],note:a[9]}));
+const PL0=[
+{id:'p1',name:'Ричард',sp:'crassula',pot:9,lw:'',lf:'',lr:'',rd:iso(T)},
+{id:'p2',name:'Бастарды',sp:'crassula',pot:8,lw:'',lf:'',lr:'',rd:'2026-12-02'},
+{id:'p3',name:'Джо',sp:'cactus',pot:10,lw:'',lf:'',lr:'2026-08-25',rd:''},
+{id:'p4',name:'Делла',sp:'orchid',pot:12,lw:'',lf:'',lr:'2026-04-22',rd:''},
+{id:'p5',name:'Кид',sp:'avocado',pot:12,lw:'',lf:'',lr:'',rd:iso(add(T,-9))}];
+let SP=SP0,PL=PL0,tab='plants',edit=null,sedit=null,armed=null,sel='all';
+try{const a=JSON.parse(localStorage.getItem('fl-sp')||'null'),b=JSON.parse(localStorage.getItem('fl-pl')||'null');if(a)SP=a;if(b)PL=b}catch(e){}
+const save=()=>{try{localStorage.setItem('fl-sp',JSON.stringify(SP));localStorage.setItem('fl-pl',JSON.stringify(PL))}catch(e){}};
+const spOf=p=>SP.find(s=>s.id==p.sp)||SP[0];
+function calc(p){
+  const s=spOf(p),se=sea(T),r={s,se},rd=p.rd?P(p.rd):null;
+  r.rooting=!!(rd&&dd(rd)>-60&&s.rc>0);
+  const ml=Math.round(s.ml[se]*Math.pow(p.pot/10,2)/5)*5;
+  r.ml=r.rooting?Math.round(ml/2/5)*5:ml;
+  let w=null,first=false;
+  const lw=p.lw?P(p.lw):null;
+  if(lw&&(!rd||lw>=rd))w=add(lw,s.wd[se]);
+  else if(rd&&s.rw>0){w=add(rd,s.rw);first=true}
+  r.w=w;r.first=first;r.wn=w?dd(w):null;
+  if(rd&&s.rc>0){r.chk=add(rd,s.rc)}
+  // подкормка
+  if(r.rooting){r.f=add(rd,60);r.fnote='после укоренения (≈ 2 мес.)'}
+  else{let c=p.lf?add(P(p.lf),s.fd[sea(T)]||30):T;if(c<T)c=T;let g=0;while(!s.fd[sea(c)]&&g<150){c=add(c,1);g++}r.f=c;r.fnote=s.fd[se]?`раз в ${s.fd[se]} дн.`:'сейчас сезон покоя'}
+  // пересадка
+  const base=p.lr?P(p.lr):rd;
+  if(base){let n=new Date(base);n.setMonth(n.getMonth()+s.rm);const m=n.getMonth();if(m<2||m>7)n=new Date(m<2?n.getFullYear():n.getFullYear()+1,2,15);r.r=n}
+  return r}
+function badge(n){return `<span class="t ${cls(n)}">${rel(n)}</span>`}
+function pcard(p){const c=calc(p),s=c.s;
+ let h=`<div class="card"><h2>${esc(p.name)}</h2><div class="mut">${esc(s.name)} · горшок ${p.pot} см${c.rooting?' · 🌱 укореняется':''}</div>`;
+ h+=`<div class="row"><span><b>💧 Следующий полив</b><br><span class="mut">${c.w?(c.first?'первый полив после укоренения':'по сезону: '+SN[c.se].toLowerCase()+', раз в ~'+s.wd[c.se]+' дн.'):'укажите дату последнего полива'}</span></span><span>${c.w?F(c.w)+' '+badge(c.wn):'—'}</span></div>`;
+ h+=`<div class="row"><span><b>Объём воды</b><br><span class="mut">${c.rooting?'для укореняющегося — половина нормы':'на один полив'}</span></span><span><b>≈ ${c.ml} мл</b></span></div>`;
+ if(c.chk)h+=`<div class="row"><span><b>🔎 Проверка укоренения</b><br><span class="mut">посажено ${F(P(p.rd))}; аккуратно потяните — должно держаться</span></span><span>${F(c.chk)} ${badge(dd(c.chk))}</span></div>`;
+ h+=`<div class="row"><span><b>🧪 Подкормка</b><br><span class="mut">${c.fnote}${p.lf?' · последняя '+F(P(p.lf)):''}<br>Чем: ${esc(fx(s))}</span></span><span>${F(c.f)} ${s.fd[c.se]||c.rooting?badge(dd(c.f)):''}</span></div>`;
+ h+=`<div class="row"><span><b>🪴 Плановая пересадка</b><br><span class="mut">${(p.lr||p.rd)?'от '+F(P(p.lr||p.rd)):'нет даты'}</span></span><span>${c.r?F(c.r)+' '+badge(dd(c.r)):'—'}</span></div>`;
+ h+=`<div class="acts"><button class="p" data-a="w" data-i="${p.id}">Полил сегодня</button><button data-a="f" data-i="${p.id}">Подкормил</button><button data-a="r" data-i="${p.id}">Пересадил</button><button data-a="e" data-i="${p.id}">Править</button><button data-a="d" data-i="${p.id}">${armed==p.id?'Точно удалить?':'Удалить'}</button></div></div>`;
+ return h}
+function pform(){const p=edit=='new'?{id:'p'+Date.now(),name:'',sp:SP[0].id,pot:10,lw:'',lf:'',lr:'',rd:''}:PL.find(x=>x.id==edit);
+ const f=(k,l,t='text')=>`<div><label>${l}</label><input data-k="${k}" type="${t}" value="${esc(p[k])}"></div>`;
+ return `<div class="card" style="position:relative"><button data-a="pc" aria-label="Закрыть" style="position:absolute;top:8px;right:8px;border:none;background:none;font-size:22px;line-height:1;padding:4px 10px;color:var(--mut)">✕</button><h2 style="padding-right:36px">${edit=='new'?'Новое растение':'Правка: '+esc(p.name)}</h2><div class="grid">${f('name','Домашнее имя')}
+ <div><label>Вид</label><select data-k="sp"><optgroup label="Мои виды">${SP.map(s=>`<option value="${s.id}" ${s.id==p.sp?'selected':''}>${esc(s.name)}</option>`).join('')}</optgroup><optgroup label="Каталог (добавится в базу знаний)">${CAT.filter(c=>!SP.some(s=>s.id==c.id)).map(c=>`<option value="cat:${c.id}">${esc(c.name)}</option>`).join('')}</optgroup></select></div>
+ ${f('pot','Диаметр горшка, см','number')}${f('lw','Последний полив','date')}${f('lf','Последняя подкормка','date')}${f('lr','Дата пересадки','date')}${f('rd','Дата укоренения (посадки черенка)','date')}</div>
+ <div class="acts"><button class="p" data-a="ps" data-i="${p.id}">Сохранить</button></div></div>`}
+function plants(){if(sel!='all'&&!PL.some(x=>x.id==sel))sel='all';
+ const chips=`<div class="chips"><button class="${sel=='all'?'on':''}" data-sel="all">Все</button>${PL.map(p=>`<button class="${sel==p.id?'on':''}" data-sel="${p.id}">${esc(p.name)}</button>`).join('')}</div>`;
+ const l=PL.filter(p=>sel=='all'||p.id==sel).sort((a,b)=>(calc(a).wn??999)-(calc(b).wn??999));
+ return chips+(edit?pform():'<div class="acts" style="margin:0 0 12px"><button class="p" data-a="pn">+ Добавить растение</button></div>')+l.map(pcard).join('')+
+ `<div class="mut">Сезон сейчас: ${SN[sea(T)].toLowerCase()}. Даты полива и подкормки — расчёт по сезону и размеру горшка, ориентируйтесь ещё на состояние земли и листьев.</div>`}
+function repot(){const rows=PL.map(p=>({p,c:calc(p)})).sort((a,b)=>(a.c.r||0)-(b.c.r||0));
+ return `<div class="card"><h2>План пересадки</h2><div class="mut">Пересадку переносим на тёплый сезон (март–август). Новый горшок — на несколько сантиметров больше.</div><div class="tw"><table><tr><th>Растение</th><th>Последняя</th><th>Плановая</th><th>Новый горшок</th></tr>${rows.map(({p,c})=>`<tr><td><b>${esc(p.name)}</b><br><span class="mut">${esc(c.s.name)}</span></td><td>${(p.lr||p.rd)?F(P(p.lr||p.rd)):'—'}</td><td>${c.r?F(c.r)+'<br>'+badge(dd(c.r)):'—'}</td><td>≈ ${p.pot+c.s.add} см</td></tr>`).join('')}</table></div></div>`}
+function sform(){const s=sedit=='new'?{id:'s'+Date.now(),name:'',wd:[14,10,7,10],ml:[50,80,100,70],fd:[0,30,30,0],rm:24,add:2,rc:14,rw:7,note:''}:SP.find(x=>x.id==sedit);
+ const q=(k,l,i)=>`<div><label>${l}</label><input type="number" data-sk="${k}" data-si="${i}" value="${s[k][i]}"></div>`;
+ return `<div class="card"><h2>${sedit=='new'?'Новый вид':'Правка вида'}</h2><div class="grid"><div><label>Название</label><input id="sn" value="${esc(s.name)}"></div></div>
+ <div class="mut" style="margin-top:8px">Порядок полей: зима / весна / лето / осень</div>
+ <div class="grid">${[0,1,2,3].map(i=>q('wd','Полив раз в … дн. · '+SN[i],i)).join('')}</div>
+ <div class="grid">${[0,1,2,3].map(i=>q('ml','Вода, мл на горшок 10 см · '+SN[i],i)).join('')}</div>
+ <div class="grid">${[0,1,2,3].map(i=>q('fd','Подкормка раз в … дн. (0 — нет) · '+SN[i],i)).join('')}</div>
+ <div class="grid"><div><label>Пересадка раз в … мес.</label><input type="number" id="sm" value="${s.rm}"></div><div><label>Горшок больше на, см</label><input type="number" id="sa" value="${s.add}"></div>
+ <div><label>Проверка укоренения через … дн. (0 — нет)</label><input type="number" id="sc" value="${s.rc}"></div><div><label>Первый полив через … дн. после посадки</label><input type="number" id="sw" value="${s.rw}"></div></div>
+ <div style="margin-top:8px"><label>Чем подкармливать</label><input id="sfx" value="${esc(s.fx||'')}"></div>
+ <div style="margin-top:8px"><label>Заметки по уходу</label><textarea id="sx" rows="3">${esc(s.note)}</textarea></div>
+ <div class="acts"><button class="p" data-a="ss" data-i="${s.id}">Сохранить</button><button data-a="sc">Отмена</button></div></div>`}
+function db(){return (sedit?sform():'<div class="acts" style="margin:0 0 12px"><button class="p" data-a="sn">+ Добавить вид</button></div>')+
+ SP.map(s=>`<div class="card"><h2>${esc(s.name)}</h2><div class="mut">Растений в доме: ${PL.filter(p=>p.sp==s.id).map(p=>esc(p.name)).join(', ')||'нет'}</div>
+ <div class="tw"><table><tr><th></th>${SN.map(n=>`<th>${n}</th>`).join('')}</tr>
+ <tr><td>Полив</td>${s.wd.map(v=>`<td>раз в ${v} дн.</td>`).join('')}</tr>
+ <tr><td>Вода (горшок 10 см)</td>${s.ml.map(v=>`<td>${v} мл</td>`).join('')}</tr>
+ <tr><td>Подкормка</td>${s.fd.map(v=>`<td>${v?'раз в '+v+' дн.':'нет'}</td>`).join('')}</tr></table></div>
+ <div class="mut">Пересадка раз в ${s.rm} мес.${s.rc?' · проверка укоренения через '+s.rc+' дн., первый полив через '+s.rw+' дн.':''}</div>
+ <div class="note">${esc(s.note)}</div><div class="note">🧪 Чем подкармливать: ${esc(fx(s))}</div><div class="acts"><button data-a="se" data-i="${s.id}">Править</button><button data-a="sd" data-i="${s.id}">Удалить</button></div></div>`).join('')}
+function render(){document.getElementById('hd').textContent=F(T)+' · '+SN[sea(T)].toLowerCase();
+ document.getElementById('nav').innerHTML=[['plants','Растения'],['repot','Пересадка'],['db','База знаний']].map(([k,l])=>`<button class="${tab==k?'on':''}" data-t="${k}">${l}</button>`).join('');
+ document.getElementById('app').innerHTML=tab=='plants'?plants():tab=='repot'?repot():db()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){tab=b.dataset.t;render();return}
+ if(b.dataset.sel){sel=b.dataset.sel;render();return}
+ const a=b.dataset.a,i=b.dataset.i,p=PL.find(x=>x.id==i);
+ if(a=='w'){p.lw=iso(T)}else if(a=='f'){p.lf=iso(T)}else if(a=='r'){p.lr=iso(T)}
+ else if(a=='e'||a=='pn'){edit=a=='pn'?'new':i;render();return}
+ else if(a=='pc'){edit=null;render();return}
+ else if(a=='ps'){const o=edit=='new'?{id:i}:p;document.querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=x.type=='number'?+x.value||10:x.value);if(String(o.sp).startsWith('cat:')){const c=CAT.find(x=>'cat:'+x.id==o.sp);SP.push(JSON.parse(JSON.stringify(c)));o.sp=c.id}if(!o.name)o.name='Без имени';if(edit=='new')PL.push(o);edit=null}
+ else if(a=='d'){if(armed==i){PL=PL.filter(x=>x.id!=i);armed=null}else{armed=i;render();return}}
+ else if(a=='sn'||a=='se'){sedit=a=='sn'?'new':i;render();return}
+ else if(a=='sc'){sedit=null;render();return}
+ else if(a=='ss'){const s=sedit=='new'?{id:i,wd:[],ml:[],fd:[]}:SP.find(x=>x.id==i);
+  document.querySelectorAll('[data-sk]').forEach(x=>s[x.dataset.sk][+x.dataset.si]=+x.value||0);
+  s.name=document.getElementById('sn').value||'Без названия';s.rm=+document.getElementById('sm').value||12;s.add=+document.getElementById('sa').value||0;s.rc=+document.getElementById('sc').value||0;s.rw=+document.getElementById('sw').value||0;s.note=document.getElementById('sx').value;s.fx=document.getElementById('sfx').value;
+  if(sedit=='new')SP.push(s);sedit=null}
+ else if(a=='sd'){if(PL.some(x=>x.sp==i)||SP.length<2){b.textContent='Занят растением';return}SP=SP.filter(x=>x.id!=i)}
+ save();render()});
+render();
+</script></body></html>
